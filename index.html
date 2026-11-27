@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Deadline Planner</title>
+  <meta name="description" content="Add project milestones and deadlines, tick them off, and see what's overdue and due this week. Back up and restore your plans as a file.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="tool-head">
+    <div>
+      <h1>Project Deadline Planner</h1>
+      <p class="lede">List the milestones for each project and see at a glance what’s late, what’s due this week, and what’s done.</p>
+    </div>
+    <div class="button-row">
+      <button type="button" class="button" id="demo-button">Load demo</button>
+      <button type="button" class="button" id="backup-button">Back up</button>
+      <button type="button" class="button" id="restore-button">Restore</button>
+      <input type="file" id="restore-input" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p class="alert">This tool needs JavaScript. Turn it on for this page and reload.</p></noscript>
+    <div id="storage-alert" class="alert" role="alert" hidden></div>
+    <div id="message" class="message" hidden>
+      <p id="message-text" role="status"></p>
+      <button type="button" class="link-button" id="undo-button" hidden>Undo</button>
+    </div>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat stat--bad"><p class="stat-label">Overdue</p><p class="stat-value" id="stat-overdue">0</p></div>
+      <div class="stat stat--warn"><p class="stat-label">Due in 7 days</p><p class="stat-value" id="stat-soon">0</p></div>
+      <div class="stat"><p class="stat-label">Later</p><p class="stat-value" id="stat-later">0</p></div>
+      <div class="stat stat--good"><p class="stat-label">Done</p><p class="stat-value" id="stat-done">0</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Add a milestone</h2>
+      <form id="add-form" class="add-grid" novalidate autocomplete="off">
+        <div class="field"><label for="a-project">Project</label><input id="a-project" name="project" list="project-list" maxlength="80"><p class="error" data-error="project"></p></div>
+        <div class="field"><label for="a-title">Milestone</label><input id="a-title" name="title" maxlength="160" placeholder="e.g. First draft to client"><p class="error" data-error="title"></p></div>
+        <div class="field"><label for="a-due">Deadline</label><input id="a-due" name="due" type="date"><p class="error" data-error="due"></p></div>
+        <button type="submit" class="button button--primary">Add milestone</button>
+      </form>
+      <datalist id="project-list"></datalist>
+    </section>
+
+    <section class="panel" aria-labelledby="plan-title">
+      <div class="panel-head">
+        <h2 id="plan-title">Deadlines</h2>
+        <label class="inline-select">Project
+          <select id="project-filter"><option value="">All projects</option></select>
+        </label>
+      </div>
+      <div id="buckets"></div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Project</th><th scope="col">Progress</th><th scope="col">Next deadline</th></tr></thead>
+          <tbody id="project-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tool-foot">
+    <p>Saved only in this browser, on this device. Use Back up to save a copy as a file, and Restore to bring it back here or on another computer.</p>
+  </footer>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" method="dialog" novalidate autocomplete="off">
+      <h2 id="edit-title">Edit milestone</h2>
+      <div class="field-grid">
+        <div class="field field--wide"><label for="e-project">Project</label><input id="e-project" name="project" list="project-list" maxlength="80"><p class="error" data-error="project"></p></div>
+        <div class="field field--wide"><label for="e-title">Milestone</label><input id="e-title" name="title" maxlength="160"><p class="error" data-error="title"></p></div>
+        <div class="field"><label for="e-due">Deadline</label><input id="e-due" name="due" type="date"><p class="error" data-error="due"></p></div>
+        <div class="field field--wide"><label for="e-notes">Notes</label><textarea id="e-notes" name="notes" rows="3" maxlength="1000"></textarea></div>
+      </div>
+      <div class="button-row">
+        <button type="button" class="button" data-close>Cancel</button>
+        <button type="submit" class="button button--primary">Save milestone</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="restore-dialog" aria-labelledby="restore-title">
+    <h2 id="restore-title">Restore from backup</h2>
+    <p id="restore-summary"></p>
+    <div class="button-row">
+      <button type="button" class="button" data-close>Cancel</button>
+      <button type="button" class="button" id="restore-replace">Replace my plan</button>
+      <button type="button" class="button button--primary" id="restore-add">Add new milestones</button>
+    </div>
+  </dialog>
+
+  <script src="core.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
